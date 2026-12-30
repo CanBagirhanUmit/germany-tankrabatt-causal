@@ -15,9 +15,9 @@ drivers actually receive, and what happened when it ended?**
 The obvious approach is to compare German prices before and after 1 June. That comparison is
 misleading, because the tax was not the only thing that changed. In the first week of the tax cut,
 German petrol became 19 cents cheaper, which looks like little more than half of the promised
-saving. But in that same week, petrol in comparable countries became about 11 cents *more*
-expensive. Without the tax cut, German drivers would probably have paid more too, so the true effect
-was larger than it looked.
+saving. But in that same week, petrol became about 11 cents *more* expensive in a weighted average
+of comparable countries. Without the tax cut, German drivers would probably have paid more too, so
+the true effect was larger than it looked.
 
 What we really want to know is what German prices would have been *without* the tax cut. Nobody can
 observe that, but we can estimate it. Other European countries faced the same oil market without the
@@ -28,7 +28,7 @@ estimate of the effect.
 **The short answer:**
 
 - **Petrol: most of the tax cut reached drivers**, roughly 85–95% of it when Germany is compared
-  only with countries that had no similar policy and no supply problem of their own.
+  only with countries that did not cut fuel taxes and had no known rebate or refinery outage.
 - **Diesel: much less certain.** Our best reading is roughly 65–85% over the three months, but the
   result depends on the method. Drivers seem to have received the full amount in June and July, and
   only a small part of it in August.
@@ -47,8 +47,8 @@ Each estimate combines a group of comparison countries (a *donor pool*) with a m
 
 | Donor pool | Countries | Purpose |
 |---|---|---|
-| `clean_strict_6` | DK, EE, FI, LT, LV, SK | Strict pool: no fuel tax change, no known rebate or supply shock in 2022 |
-| `clean_10` | the six above plus AT, BG, GR, RO | Pre-specified pool: no fuel tax change in 2022 |
+| `clean_strict_6` | DK, EE, FI, LT, LV, SK | Strict pool: no fuel tax change between February and September 2022, no known rebate or refinery outage |
+| `clean_10` | the six above plus AT, BG, GR, RO | Pre-specified pool: no fuel tax change between February and September 2022 |
 | `clean_eurozone_7` | AT, EE, FI, GR, LT, LV, SK | Euro members of `clean_10`, so no exchange-rate noise |
 | `eu_naive_25` | all EU countries except Germany and Malta | Benchmark: shows the bias from countries that cut taxes too |
 
@@ -114,11 +114,18 @@ something, and much of it is not visible in official tax data.
 **Tax cuts.** `scripts/inspect_panel.py` measures how the tax contained in each price moved during
 2022. The simple version of this test is misleading: VAT is a percentage, so the tax amount rises
 whenever oil becomes more expensive. With a threshold of 3 cents per litre, it flags all ten
-countries of `clean_10`, none of which changed a tax. After removing this effect, the test finds
-real changes in **12 EU countries besides Germany**: Belgium, Croatia, Cyprus, Czechia, Hungary,
-Ireland, Italy, Luxembourg, the Netherlands, Portugal, Slovenia and Sweden. **Poland** is a further
-case. Its VAT cut from 23% to 8% took effect on 1 February 2022 and is therefore already part of the
-February baseline. For Germany, the same test reproduces the legal cut to four decimals.
+countries of `clean_10`, none of which changed a fuel tax between February and September 2022. After
+removing this effect, the test finds real changes in **12 EU countries besides Germany**: Belgium,
+Croatia, Cyprus, Czechia, Hungary, Ireland, Italy, Luxembourg, the Netherlands, Portugal, Slovenia
+and Sweden. **Poland** is a further case. Its VAT cut from 23% to 8% took effect on 1 February 2022
+and is therefore already part of the February baseline. For Germany, the same test reproduces the
+legal cut to four decimals.
+
+The test ends in September. **Austria** introduced a
+[CO2 price](https://www.bmf.gv.at/en/topics/climate-policy/initial_nehg_2022_en.html) on 1 October
+2022, one month after the German tax cut ended. It added about 8 cents per litre to the tax on
+petrol and 9 cents to the tax on diesel. The estimates on this page are not affected, but from
+October 2022 it lifts the `clean_10` twin in Figure 1.
 
 **Measures that are not taxes.** These had to be found by looking at the price series and at policy
 records:
@@ -126,6 +133,7 @@ records:
 | Country | What happened in 2022 | Treatment |
 |---|---|---|
 | France | State-funded rebate, included in the reported *pre-tax* price. Compared with `clean_10`, French pre-tax petrol prices drop by about 13 cents in the bulletin of 4 April and by another 11 cents on 5 September, just as the German tax cut ends | Only in `eu_naive_25` |
+| Spain | Rebate of 20 cents per litre at the pump from April to December, not visible in the tax data | Only in `eu_naive_25` |
 | Hungary | Price cap in force, in addition to its tax cut | Only in `eu_naive_25` |
 | Malta | Regulated price, identical in all 126 weeks | Excluded everywhere |
 | Romania, Bulgaria | Rebates at the pump from July, paid outside the tax system | Not in `clean_strict_6` |
@@ -141,12 +149,14 @@ Austrian petrol prices had moved most like German ones, so Austria carries 71% o
 `clean_10`. Its outage therefore pushes the German twin up and makes the tax cut look too effective:
 petrol pass-through is 110% with Austria, 92% without it, and 94% in `clean_strict_6`.
 
-**What remains.** `clean_strict_6` is cleaner, not perfect. Finland lowered its biofuel blending
-requirement for 2022, and Latvia
+**What remains.** `clean_strict_6` is cleaner, not perfect. Finland
+[lowered its biofuel blending requirement](https://static.eurofound.europa.eu/covid19db/cases/FI-2022-28_2962.html)
+from 8 July 2022, and Latvia
 [suspended its own](https://eng.lsm.lv/article/economy/economy/latvia-suspends-mandatory-biofuel-blend-to-slow-price-hikes.a461449/)
-from July 2022, both to slow the rise in prices. Together they carry 68% of the weight in the petrol
-estimate, and Finland alone carries 58% for diesel. If these measures lowered prices there, the
-German twin is too cheap and our estimates **understate** the true pass-through.
+from 1 July 2022, both to slow the rise in prices. Together they carry 68% of the weight in the
+petrol estimate, and Finland alone carries 58% for diesel. If these measures lowered prices there,
+the German twin is too cheap from July onwards and our estimates **understate** the true
+pass-through.
 
 ## Timing, on-off dynamics and "rockets and feathers"
 
@@ -168,14 +178,16 @@ brackets:
 | First week of September | +3.9 | +3.3 | +12.3 | +11.2 |
 | September | +1.6 | 0.0 | +8.4 | +3.5 |
 
-**The effect faded in August.** In `clean_strict_6`, average pass-through falls from 103% in June and
-July to 79% in August for petrol, and from 114% to 23% for diesel. August was also the month in which
-low water on the Rhine disrupted fuel transport to southern and western Germany. **National weekly
-prices cannot separate the two explanations**: sellers may have passed on less of the tax cut, or
-higher transport costs may have hidden a tax cut that was still being passed on. One detail points
-to a German supply problem: in the first week of September, with the full tax back in place, German
-diesel was still 12 cents dearer than its twin. This suggests that other costs played a part. It
-does not show how large that part was.
+**The effect faded in August.** In `clean_strict_6`, average pass-through falls from 103% in June
+and July to 79% in August for petrol, and from 114% to 23% for diesel. August was also the month in
+which low water on the Rhine disrupted fuel transport to southern and western Germany. **National
+weekly prices cannot separate three explanations**: sellers may have passed on less of the tax cut,
+higher transport costs may have hidden a tax cut that was still being passed on, or fuel may have
+become cheaper in Finland and Latvia after their biofuel changes in July, which makes the gap look
+smaller than it was. One detail points to a German supply problem: in the first week of September,
+with the full tax back in place, German diesel was still 12 cents dearer than its twin. This
+suggests that other costs played a part, although the Finnish measure could explain some of the gap.
+It does not show how large that part was.
 
 **No robust evidence of rockets and feathers.** If prices rose faster than they had fallen, the jump
 in the first week of September would be clearly larger than the drop in the first week of June. The
@@ -372,7 +384,10 @@ EU countries, petrol (Euro-super 95) and diesel, for 126 weekly dates from 11 Ja
 | `week_rel` | Calendar weeks since 6 June 2022, the first bulletin under the tax cut |
 
 There is no bulletin around Easter and at the end of the year, so `week_rel` has gaps there. The
-price without tax is calculated from the tax rates on file, not observed.
+price without tax is calculated from the tax rates on file, not observed. On 2 January 2023 the
+reported German tax rises by about 8 cents for petrol and 9 cents for diesel, and the diesel value
+returns to its old level for one week on 16 January. German pre-tax prices are therefore not
+comparable before and after that date. No result on this page depends on them.
 
 ## License and citation
 

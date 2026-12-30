@@ -178,10 +178,11 @@ def actual_vs_synthetic(scm_series: pd.DataFrame) -> Figure:
             "German pump prices fell away from their synthetic counterpart during the tax cut",
             "Weekly consumer prices including taxes. Shaded: Tankrabatt, 1 June to 31 August 2022.",
             "Demeaned synthetic control, weights fitted on 11 Jan 2021 to 30 May 2022. "
-            "clean_10: donors without fuel tax changes in 2022. clean_strict_6 also leaves out\n"
-            "Austria (Schwechat refinery outage from 3 June 2022) and Bulgaria, Greece and "
-            "Romania (non-tax rebates). Austria carries most of the weight in clean_10, so its\n"
-            "outage pushes that counterfactual up in summer 2022. "
+            "clean_10: donors without fuel tax changes between February\n"
+            "and September 2022. clean_strict_6 also leaves out Austria (Schwechat refinery outage "
+            "from 3 June 2022) and Bulgaria, Greece and Romania (non-tax\n"
+            "rebates). Austria carries most of the weight in clean_10, so its outage in summer "
+            "2022 and its CO2 price from 1 October 2022 push that counterfactual up.\n"
             "Data: European Commission, Weekly Oil Bulletin.",
         )
     return fig

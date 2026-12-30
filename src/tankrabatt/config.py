@@ -87,16 +87,19 @@ TREATED = "DE"
 OUTCOMES = ("price_with_tax_eur_l", "price_ex_tax_eur_l")
 VAT_RATE_DE = 0.19
 
-# Comparison countries. The implied-tax scan finds no fuel tax change in 2022 in any member of
-# the clean pools. ``clean_10`` is the pre-specified *tax-clean* pool, but that scan only sees
-# taxes, and four members have other problems in 2022:
+# Comparison countries. The implied-tax scan finds no fuel tax change between February and
+# September 2022 in any member of the clean pools. Austria introduced a CO2 price on 1 October
+# 2022, which raises every counterfactual that contains it from then on. ``clean_10`` is the
+# pre-specified *tax-clean* pool, but the scan only sees taxes, and four members have other
+# problems in 2022:
 #   AT      supply shock: the Schwechat refinery, the only one in the country, lost most of its
 #           capacity from 3 June to early October 2022
 #   BG, RO  rebates at the pump from July to December, paid outside the tax system
 #   GR      diesel subsidy from April, paid outside the tax system
 # ``clean_strict_6`` is the co-primary pool without these four. It still contains FI, which
-# lowered its biofuel blending requirement for 2022, and LV, which suspended its own from July
-# 2022. Any price relief from that makes the counterfactual too low and understates the effect.
+# lowered its biofuel blending requirement from 8 July 2022, and LV, which suspended its own from
+# 1 July 2022. Any price relief from that makes the counterfactual too low and understates the
+# effect.
 DONOR_POOLS = {
     "clean_10": ("AT", "BG", "DK", "EE", "FI", "GR", "LT", "LV", "RO", "SK"),
     "clean_strict_6": ("DK", "EE", "FI", "LT", "LV", "SK"),

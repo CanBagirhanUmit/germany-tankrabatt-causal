@@ -1,4 +1,4 @@
-"""Print the session 1 diagnostics and save them to outputs/tables/."""
+"""Print the panel diagnostics and donor scan and save them to outputs/tables/."""
 
 from __future__ import annotations
 
@@ -85,7 +85,7 @@ def main() -> int:
         ignore_index=True,
     )
     TABLES_DIR.mkdir(parents=True, exist_ok=True)
-    outputs = {"session1_diagnostics.csv": report, "session1_donor_scan.csv": scan}
+    outputs = {"panel_diagnostics.csv": report, "donor_scan.csv": scan}
     print()
     for name, table in outputs.items():
         table.to_csv(TABLES_DIR / name, index=False, lineterminator="\n", float_format="%.6f")

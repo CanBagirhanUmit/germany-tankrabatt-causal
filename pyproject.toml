@@ -4,7 +4,7 @@ build-backend = "setuptools.build_meta"
 
 [project]
 name = "tankrabatt"
-version = "0.1.0"
+version = "1.0.0"
 description = "Causal evaluation of Germany's temporary fuel tax cut (June-August 2022)"
 readme = "README.md"
 requires-python = ">=3.11"

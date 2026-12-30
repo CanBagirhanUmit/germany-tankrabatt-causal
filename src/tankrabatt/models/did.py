@@ -2,7 +2,7 @@
 
 Inference caveat
 ----------------
-Germany is the only treated country and there are 7 to 25 donors. Germany's interaction terms
+Germany is the only treated country and there are 6 to 25 donors. Germany's interaction terms
 absorb its average residual in every period, so its own score is zero and the clustered
 variance only reflects how much the *donors* differ from each other. Germany's idiosyncratic
 shocks are not in it at all (Conley and Taber 2011). The standard errors are therefore too
