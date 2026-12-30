@@ -33,12 +33,14 @@ repository.
 | Stage | Content | State |
 |---|---|---|
 | 1 | Official data, validated panel, diagnostics, tests | Done |
-| 2 | Choice of comparison countries, main estimates | **Pending** |
+| 2 | Choice of comparison countries, main estimates | Done |
 | 3 | Robustness checks, figures, final results | **Pending** |
 
 ## Results
 
-**Pending.** No effect of the tax cut has been estimated yet, so no estimate is reported here.
+**Pending.** The main models have been estimated and their tables are in `outputs/tables/`, but
+the estimates still depend noticeably on the method, the time window and the comparison countries.
+No headline number is reported here until the robustness checks are done.
 
 ## Data
 
@@ -108,6 +110,7 @@ python -m pip install -e ".[dev]"
 python scripts/fetch_data.py      # download the workbook, write data/raw/manifest.json
 python scripts/build_panel.py     # parse, validate, write data/processed/
 python scripts/inspect_panel.py   # print diagnostics, write outputs/tables/
+python scripts/run_models.py      # estimate all models, write outputs/tables/
 
 ruff check .
 pytest -v
@@ -124,17 +127,18 @@ value for both when one workbook holds both price types.
 ## Layout
 
 ```text
-scripts/            fetch_data.py, build_panel.py, inspect_panel.py
+scripts/            fetch_data.py, build_panel.py, inspect_panel.py, run_models.py
 src/tankrabatt/
   config.py         dates, countries, statutory amounts, thresholds
   io.py             link discovery, download, checksums
   panel.py          workbook parser and panel construction
   validation.py     integrity rules the panel must pass
   diagnostics.py    coverage, statutory check, comparison-country scan
-tests/              offline tests on synthetic workbooks
+  models/           difference-in-differences, synthetic control, on-off dynamics
+tests/              offline tests on synthetic workbooks and price panels
 data/raw/           manifest.json (the workbook itself is not tracked)
 data/processed/     eu_fuel_panel.parquet and .csv
-outputs/tables/     diagnostic tables
+outputs/tables/     diagnostic and model tables
 ```
 
 ## License

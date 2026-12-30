@@ -79,3 +79,51 @@ SCAN_SHIFTS = {
 # Cuts in force from 1 February 2022 or earlier are already inside the "spring" baseline,
 # so they need an earlier one.
 EARLY_SHIFTS = {"winter": ("2021-11", "2022-02")}
+
+# --- Causal models -----------------------------------------------------------------------
+
+TREATED = "DE"
+OUTCOMES = ("price_with_tax_eur_l", "price_ex_tax_eur_l")
+VAT_RATE_DE = 0.19
+
+# Comparison countries. The implied-tax scan finds no fuel tax change in 2022 in any member of
+# the two clean pools. That scan cannot see rebates paid outside the tax system, and three
+# members ran one in 2022: BG and RO at the pump from July to December, GR on diesel from
+# April. AT was hit by a supply shock instead: its only refinery lost most of its capacity from
+# 3 June to early October 2022. Both issues are left to the robustness stage.
+DONOR_POOLS = {
+    "clean_10": ("AT", "BG", "DK", "EE", "FI", "GR", "LT", "LV", "RO", "SK"),
+    "clean_eurozone_7": ("AT", "EE", "FI", "GR", "LT", "LV", "SK"),
+    # Contamination benchmark: includes countries that cut fuel taxes themselves. Malta is
+    # left out because its regulated price never changes.
+    "eu_naive_25": tuple(c for c in EU27 if c not in {"DE", "MT"}),
+}
+PRIMARY_POOL = "clean_10"
+
+# Estimation windows (inclusive).
+PRE_PERIOD = (date(2021, 1, 11), date(2022, 5, 30))
+SPRING_2022 = (date(2022, 3, 1), date(2022, 5, 30))
+TREATMENT_PERIOD = (TREATMENT_START, TREATMENT_END)
+POST_PERIOD = (date(2022, 9, 1), date(2022, 12, 31))
+DID_WINDOWS = {
+    "static_2022": (date(2022, 1, 1), date(2022, 12, 31)),
+    "static_full": (date(2021, 1, 11), SAMPLE_END),
+}
+
+EVENT_WEEKS = (-20, 16)
+EVENT_REFERENCE_WEEK = -1
+PRETREND_LEADS = {"12w": (-12, -2), "20w": (-20, -2)}
+
+# Phases of the weekly gap, in chronological order.
+PHASES = {
+    "may": (date(2022, 5, 1), date(2022, 5, 31)),
+    "jun_w1": (date(2022, 6, 6), date(2022, 6, 6)),
+    "jun_w1_2": (date(2022, 6, 6), date(2022, 6, 13)),
+    "jun": (date(2022, 6, 1), date(2022, 6, 30)),
+    "jul": (date(2022, 7, 1), date(2022, 7, 31)),
+    "aug": (date(2022, 8, 1), date(2022, 8, 31)),
+    "jun_aug": TREATMENT_PERIOD,
+    "sep_w1": (date(2022, 9, 5), date(2022, 9, 5)),
+    "sep": (date(2022, 9, 1), date(2022, 9, 30)),
+    "oct_dec": (date(2022, 10, 1), date(2022, 12, 31)),
+}
