@@ -1,0 +1,81 @@
+"""Study constants: paths, dates, country definitions and statutory tax cuts."""
+
+from __future__ import annotations
+
+from datetime import date
+from pathlib import Path
+
+ROOT = Path(__file__).resolve().parents[2]
+RAW_DIR = ROOT / "data" / "raw"
+PROCESSED_DIR = ROOT / "data" / "processed"
+TABLES_DIR = ROOT / "outputs" / "tables"
+MANIFEST_PATH = RAW_DIR / "manifest.json"
+PANEL_STEM = "eu_fuel_panel"
+
+SAMPLE_START = date(2021, 1, 1)
+SAMPLE_END = date(2023, 6, 30)
+TREATMENT_START = date(2022, 6, 1)
+TREATMENT_END = date(2022, 8, 31)
+
+FUELS = ("petrol_95", "diesel")
+
+EU27 = {
+    "AT": "Austria",
+    "BE": "Belgium",
+    "BG": "Bulgaria",
+    "CY": "Cyprus",
+    "CZ": "Czechia",
+    "DE": "Germany",
+    "DK": "Denmark",
+    "EE": "Estonia",
+    "ES": "Spain",
+    "FI": "Finland",
+    "FR": "France",
+    "GR": "Greece",
+    "HR": "Croatia",
+    "HU": "Hungary",
+    "IE": "Ireland",
+    "IT": "Italy",
+    "LT": "Lithuania",
+    "LU": "Luxembourg",
+    "LV": "Latvia",
+    "MT": "Malta",
+    "NL": "Netherlands",
+    "PL": "Poland",
+    "PT": "Portugal",
+    "RO": "Romania",
+    "SE": "Sweden",
+    "SI": "Slovenia",
+    "SK": "Slovakia",
+}
+
+# Members that used the euro throughout 2021-2023. Croatia adopted it on 1 January 2023,
+# inside the sample window, so it is deliberately excluded: its 2021-2022 prices were set
+# in kuna and carry (small) exchange-rate noise after conversion to EUR.
+EUROZONE_2022 = frozenset(EU27) - {"BG", "CZ", "DK", "HR", "HU", "PL", "RO", "SE"}
+
+# Statutory Tankrabatt in EUR per litre, including the 19% VAT levied on the energy tax.
+STATUTORY_CUT_EUR_L = {"petrol_95": 0.3516, "diesel": 0.1671}
+
+LITRES_PER_REPORTING_UNIT = 1000.0
+PRICE_BOUNDS_EUR_L = (0.30, 4.00)
+CONTAMINATION_THRESHOLD_EUR_L = 0.03
+
+# Calendar windows (inclusive) used by the implied-tax diagnostics.
+WINDOWS = {
+    "2021-11": (date(2021, 11, 1), date(2021, 11, 30)),
+    "2022-02": (date(2022, 2, 1), date(2022, 2, 28)),
+    "2022-05": (date(2022, 5, 1), date(2022, 5, 31)),
+    "2022-06..08": (TREATMENT_START, TREATMENT_END),
+    "2022-09": (date(2022, 9, 1), date(2022, 9, 30)),
+}
+
+# Shift name -> (baseline window, comparison window).
+SCAN_SHIFTS = {
+    "spring": ("2022-02", "2022-05"),
+    "summer": ("2022-05", "2022-06..08"),
+    "autumn": ("2022-06..08", "2022-09"),
+}
+# Cuts in force from 1 February 2022 or earlier are already inside the "spring" baseline,
+# so they need an earlier one.
+EARLY_SHIFTS = {"winter": ("2021-11", "2022-02")}

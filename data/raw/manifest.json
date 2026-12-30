@@ -1,0 +1,18 @@
+{
+  "source_page": "https://energy.ec.europa.eu/data-and-analysis/weekly-oil-bulletin_en",
+  "files": [
+    {
+      "roles": [
+        "with_tax",
+        "without_tax"
+      ],
+      "local_file": "weekly_oil_bulletin_history.xlsx",
+      "url": "https://energy.ec.europa.eu/document/download/906e60ca-8b6a-44e7-8589-652854d2fd3f_en?filename=Weekly_Oil_Bulletin_Prices_History_maticni_4web.xlsx",
+      "original_filename": "Weekly_Oil_Bulletin_Prices_History_maticni_4web.xlsx",
+      "last_modified": null,
+      "retrieved_at_utc": "2026-12-30T19:32:19+00:00",
+      "size_bytes": 4536666,
+      "sha256": "76cba72d1e459a8c002cfe91089a19e2a5f76f8f3629502d49d58cf69bc8a9c9"
+    }
+  ]
+}
