@@ -1,5 +1,5 @@
 [build-system]
-requires = ["setuptools>=69"]
+requires = ["setuptools>=77"]
 build-backend = "setuptools.build_meta"
 
 [project]
@@ -8,7 +8,8 @@ version = "0.1.0"
 description = "Causal evaluation of Germany's temporary fuel tax cut (June-August 2022)"
 readme = "README.md"
 requires-python = ">=3.11"
-license = { file = "LICENSE" }
+license = "MIT"
+license-files = ["LICENSE"]
 authors = [{ name = "Can Bagırhan Ümit" }]
 dependencies = [
     "pandas>=2.2",
@@ -20,6 +21,9 @@ dependencies = [
     "statsmodels>=0.14.2",
     "pyarrow>=15",
 ]
+
+[project.urls]
+Repository = "https://github.com/CanBagirhanUmit/germany-tankrabatt-causal"
 
 [project.optional-dependencies]
 dev = ["pytest>=8", "ruff>=0.6"]
