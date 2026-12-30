@@ -71,14 +71,19 @@ def static_did(
     outcome: str,
     donors: Sequence[str],
     window: tuple[date, date],
+    exclude: tuple[date, date] | None = None,
 ) -> dict[str, object]:
     """ATT during the cut and in September-December 2022, both relative to the pre-period.
+
+    ``exclude`` removes weeks from the sample, for example a price spike in the baseline.
 
     Weeks after December 2022, if any, get their own term. Without it they would either be
     averaged into the post-expiry effect or, worse, into the baseline.
     """
     wide = wide_prices(panel, fuel, outcome, donors)
     wide = wide[in_window(wide.index, window)]
+    if exclude is not None:
+        wide = wide[~in_window(wide.index, exclude)]
     terms = {
         "treatment": in_window(wide.index, TREATMENT_PERIOD),
         "post": in_window(wide.index, POST_PERIOD),

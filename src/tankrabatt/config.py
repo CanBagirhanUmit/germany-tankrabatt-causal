@@ -9,6 +9,7 @@ ROOT = Path(__file__).resolve().parents[2]
 RAW_DIR = ROOT / "data" / "raw"
 PROCESSED_DIR = ROOT / "data" / "processed"
 TABLES_DIR = ROOT / "outputs" / "tables"
+FIGURES_DIR = ROOT / "outputs" / "figures"
 MANIFEST_PATH = RAW_DIR / "manifest.json"
 PANEL_STEM = "eu_fuel_panel"
 
@@ -87,18 +88,24 @@ OUTCOMES = ("price_with_tax_eur_l", "price_ex_tax_eur_l")
 VAT_RATE_DE = 0.19
 
 # Comparison countries. The implied-tax scan finds no fuel tax change in 2022 in any member of
-# the two clean pools. That scan cannot see rebates paid outside the tax system, and three
-# members ran one in 2022: BG and RO at the pump from July to December, GR on diesel from
-# April. AT was hit by a supply shock instead: its only refinery lost most of its capacity from
-# 3 June to early October 2022. Both issues are left to the robustness stage.
+# the clean pools. ``clean_10`` is the pre-specified *tax-clean* pool, but that scan only sees
+# taxes, and four members have other problems in 2022:
+#   AT      supply shock: the Schwechat refinery, the only one in the country, lost most of its
+#           capacity from 3 June to early October 2022
+#   BG, RO  rebates at the pump from July to December, paid outside the tax system
+#   GR      diesel subsidy from April, paid outside the tax system
+# ``clean_strict_6`` is the co-primary pool without these four. It still contains FI, which
+# lowered its biofuel blending requirement for 2022, and LV, which suspended its own from July
+# 2022. Any price relief from that makes the counterfactual too low and understates the effect.
 DONOR_POOLS = {
     "clean_10": ("AT", "BG", "DK", "EE", "FI", "GR", "LT", "LV", "RO", "SK"),
+    "clean_strict_6": ("DK", "EE", "FI", "LT", "LV", "SK"),
     "clean_eurozone_7": ("AT", "EE", "FI", "GR", "LT", "LV", "SK"),
     # Contamination benchmark: includes countries that cut fuel taxes themselves. Malta is
     # left out because its regulated price never changes.
     "eu_naive_25": tuple(c for c in EU27 if c not in {"DE", "MT"}),
 }
-PRIMARY_POOL = "clean_10"
+PRIMARY_POOLS = ("clean_10", "clean_strict_6")
 
 # Estimation windows (inclusive).
 PRE_PERIOD = (date(2021, 1, 11), date(2022, 5, 30))
@@ -127,3 +134,25 @@ PHASES = {
     "sep": (date(2022, 9, 1), date(2022, 9, 30)),
     "oct_dec": (date(2022, 10, 1), date(2022, 12, 31)),
 }
+
+# --- Placebo inference and robustness ----------------------------------------------------
+
+# Placebo units that fit this many times worse than Germany before the cut are dropped in the
+# filtered permutation test.
+PLACEBO_RMSPE_FILTER = 2.0
+
+# A tax cut that never happened, one year before the real one (inclusive windows).
+FAKE_PRE_PERIOD = (date(2021, 1, 11), date(2021, 5, 31))
+FAKE_TREATMENT_PERIOD = (date(2021, 6, 1), date(2021, 8, 31))
+
+# The Rhine was too low for fully loaded fuel barges in August 2022, which raised prices in
+# southern and western Germany for reasons unrelated to the tax.
+RHINE_SPLIT = {
+    "jun_jul": (date(2022, 6, 1), date(2022, 7, 31)),
+    "aug": (date(2022, 8, 1), date(2022, 8, 31)),
+}
+MARCH_2022 = (date(2022, 3, 1), date(2022, 3, 31))
+
+# Estonia's reported prices drop by 21 to 28 cents for one week on 2022-07-25 and 2022-11-21,
+# with no counterpart in neighbouring countries.
+STRICT_POOL_NO_EE = tuple(c for c in DONOR_POOLS["clean_strict_6"] if c != "EE")

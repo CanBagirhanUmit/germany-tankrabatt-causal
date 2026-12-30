@@ -34,13 +34,14 @@ repository.
 |---|---|---|
 | 1 | Official data, validated panel, diagnostics, tests | Done |
 | 2 | Choice of comparison countries, main estimates | Done |
-| 3 | Robustness checks, figures, final results | **Pending** |
+| 3 | Placebo tests, robustness checks, figures | Done |
+| 4 | Final results | **Pending** |
 
 ## Results
 
-**Pending.** The main models have been estimated and their tables are in `outputs/tables/`, but
-the estimates still depend noticeably on the method, the time window and the comparison countries.
-No headline number is reported here until the robustness checks are done.
+**Pending.** The models, placebo tests and robustness checks have been run. Their tables are in
+`outputs/tables/` and the figures in `outputs/figures/`. The final results are not written up here
+yet.
 
 ## Data
 
@@ -98,6 +99,25 @@ EUR 0.11 more in the first week of September 2022, just as the German tax cut en
 ran a rebate, but its reported prices show no such step. Price caps, as in **Hungary**, are
 invisible to the check as well.
 
+### The comparison groups
+
+| Pool | Countries | Purpose |
+|---|---|---|
+| `clean_10` | AT, BG, DK, EE, FI, GR, LT, LV, RO, SK | Main pool: no fuel tax change in 2022 |
+| `clean_strict_6` | DK, EE, FI, LT, LV, SK | Second main pool: also no known supply shock or rebate |
+| `clean_eurozone_7` | AT, EE, FI, GR, LT, LV, SK | Euro-area members of `clean_10` |
+| `eu_naive_25` | All except Germany and Malta | Shows the bias from countries that cut taxes too |
+
+`clean_strict_6` leaves out four members of `clean_10`. **Austria** lost most of the capacity of its
+only refinery, Schwechat, from 3 June to early October 2022, which made Austrian fuel dearer in
+exactly the months of the German tax cut. **Bulgaria**, **Romania** and **Greece** (diesel) paid
+rebates outside the tax system, which the check above cannot see.
+
+One known issue remains in both main pools. **Finland** lowered its biofuel blending requirement for
+2022, and **Latvia** [suspended its own](https://eng.lsm.lv/article/economy/economy/latvia-suspends-mandatory-biofuel-blend-to-slow-price-hikes.a461449/)
+from July 2022, both to slow the rise in fuel prices. To the extent that this worked, prices in the
+comparison group are too low and the effect of the German tax cut is understated.
+
 ## Reproduce
 
 Python 3.11 or newer is required. In Windows PowerShell:
@@ -111,6 +131,8 @@ python scripts/fetch_data.py      # download the workbook, write data/raw/manife
 python scripts/build_panel.py     # parse, validate, write data/processed/
 python scripts/inspect_panel.py   # print diagnostics, write outputs/tables/
 python scripts/run_models.py      # estimate all models, write outputs/tables/
+python scripts/run_robustness.py  # placebo and robustness checks, write outputs/tables/
+python scripts/make_figures.py    # draw the figures, write outputs/figures/
 
 ruff check .
 pytest -v
@@ -127,18 +149,22 @@ value for both when one workbook holds both price types.
 ## Layout
 
 ```text
-scripts/            fetch_data.py, build_panel.py, inspect_panel.py, run_models.py
+scripts/            fetch_data.py, build_panel.py, inspect_panel.py, run_models.py,
+                    run_robustness.py, make_figures.py
 src/tankrabatt/
   config.py         dates, countries, statutory amounts, thresholds
   io.py             link discovery, download, checksums
   panel.py          workbook parser and panel construction
   validation.py     integrity rules the panel must pass
   diagnostics.py    coverage, statutory check, comparison-country scan
-  models/           difference-in-differences, synthetic control, on-off dynamics
+  models/           difference-in-differences, synthetic control, on-off dynamics,
+                    placebo inference and robustness checks
+  plotting.py       figures
 tests/              offline tests on synthetic workbooks and price panels
 data/raw/           manifest.json (the workbook itself is not tracked)
 data/processed/     eu_fuel_panel.parquet and .csv
-outputs/tables/     diagnostic and model tables
+outputs/tables/     diagnostic, model and robustness tables
+outputs/figures/    figures (PNG, 300 dpi)
 ```
 
 ## License

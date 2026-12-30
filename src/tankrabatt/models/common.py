@@ -4,6 +4,7 @@ from __future__ import annotations
 
 from collections.abc import Sequence
 from datetime import date
+from pathlib import Path
 
 import numpy as np
 import pandas as pd
@@ -63,3 +64,21 @@ def add_identity_gap(summary: pd.DataFrame, keys: list[str]) -> pd.DataFrame:
     implied = (1 + VAT_RATE_DE) * att["price_ex_tax_eur_l"] - cut
     gap = (att["price_with_tax_eur_l"] - implied).rename("identity_gap_eur_l")
     return summary.merge(gap.reset_index(), on=keys, how="left", validate="many_to_one")
+
+
+def label(table: pd.DataFrame, **ids: str) -> pd.DataFrame:
+    """Put identifying columns in front of a result table."""
+    return pd.concat([pd.DataFrame(ids, index=table.index), table], axis=1)
+
+
+def save_tables(tables: dict[str, pd.DataFrame], directory: Path) -> list[tuple[Path, int]]:
+    """Write each table to ``<name>.csv`` in a fixed format. Returns paths and row counts."""
+    directory.mkdir(parents=True, exist_ok=True)
+    written = []
+    for name, table in tables.items():
+        path = directory / f"{name}.csv"
+        table.to_csv(
+            path, index=False, lineterminator="\n", float_format="%.10g", date_format="%Y-%m-%d"
+        )
+        written.append((path, len(table)))
+    return written

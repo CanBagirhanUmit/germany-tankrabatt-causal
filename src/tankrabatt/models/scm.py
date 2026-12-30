@@ -9,6 +9,7 @@ from __future__ import annotations
 
 from collections.abc import Sequence
 from dataclasses import dataclass
+from datetime import date
 
 import numpy as np
 import pandas as pd
@@ -104,12 +105,21 @@ def solve_weights(target: np.ndarray, donors: np.ndarray) -> tuple[np.ndarray, f
     return weights, optimality_gap
 
 
-def fit_synthetic_control(wide: pd.DataFrame, variant: str) -> SyntheticControl:
-    """Fit on ``PRE_PERIOD`` and project over every week in ``wide``."""
+def fit_synthetic_control(
+    wide: pd.DataFrame,
+    variant: str,
+    treated: str = TREATED,
+    pre_period: tuple[date, date] = PRE_PERIOD,
+) -> SyntheticControl:
+    """Fit on ``pre_period`` and project over every week in ``wide``.
+
+    All columns other than ``treated`` are donors. Placebo tests pass another country or
+    another period; everything else uses the defaults.
+    """
     if variant not in VARIANTS:
         raise ValueError(f"Unknown variant {variant!r}")
-    actual, donors = wide[TREATED], wide.drop(columns=TREATED)
-    pre = in_window(wide.index, PRE_PERIOD)
+    actual, donors = wide[treated], wide.drop(columns=treated)
+    pre = in_window(wide.index, pre_period)
     if variant == "demeaned":
         target_level, donor_levels = actual[pre].mean(), donors[pre].mean()
     else:

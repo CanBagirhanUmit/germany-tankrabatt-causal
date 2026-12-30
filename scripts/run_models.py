@@ -12,22 +12,17 @@ from tankrabatt.config import (
     DONOR_POOLS,
     FUELS,
     OUTCOMES,
-    PRIMARY_POOL,
+    PRIMARY_POOLS,
     PROCESSED_DIR,
     TABLES_DIR,
 )
-from tankrabatt.models.common import add_identity_gap
+from tankrabatt.models.common import add_identity_gap, label, save_tables
 from tankrabatt.models.did import event_study, static_did
 from tankrabatt.models.dynamics import on_off_dynamics
 from tankrabatt.models.scm import VARIANTS, run_scm
 from tankrabatt.panel import load_panel
 
 RUNS = list(product(FUELS, OUTCOMES, DONOR_POOLS))
-
-
-def label(table: pd.DataFrame, **ids: str) -> pd.DataFrame:
-    """Put identifying columns in front of a result table."""
-    return pd.concat([pd.DataFrame(ids, index=table.index), table], axis=1)
 
 
 def run_did(panel: pd.DataFrame) -> dict[str, pd.DataFrame]:
@@ -58,7 +53,7 @@ def run_synthetic_control(panel: pd.DataFrame) -> dict[str, pd.DataFrame]:
         columns = {"actual": fit.actual, "synthetic": fit.synthetic, "gap": fit.gap}
         series.append(label(pd.DataFrame(columns).reset_index(), **ids))
 
-        if pool == PRIMARY_POOL:
+        if pool in PRIMARY_POOLS:
             dynamics.append(label(on_off_dynamics(fit.gap, fuel, outcome), **ids))
     return {
         "scm_summary": add_identity_gap(pd.DataFrame(summaries), ["fuel", "pool", "variant"]),
@@ -95,14 +90,9 @@ def main() -> int:
     with pd.option_context("display.width", 120, "display.max_columns", None):
         print_headline(tables["did_summary"], tables["scm_summary"])
 
-    TABLES_DIR.mkdir(parents=True, exist_ok=True)
     print()
-    for name, table in tables.items():
-        path = TABLES_DIR / f"{name}.csv"
-        table.to_csv(
-            path, index=False, lineterminator="\n", float_format="%.10g", date_format="%Y-%m-%d"
-        )
-        print(f"Wrote {path} ({len(table)} rows)")
+    for path, n_rows in save_tables(tables, TABLES_DIR):
+        print(f"Wrote {path} ({n_rows} rows)")
     return 0
 
 

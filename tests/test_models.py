@@ -252,6 +252,7 @@ def test_asymmetry_is_not_reported_for_pre_tax_prices():
 def test_donor_pools():
     assert {name: len(pool) for name, pool in DONOR_POOLS.items()} == {
         "clean_10": 10,
+        "clean_strict_6": 6,
         "clean_eurozone_7": 7,
         "eu_naive_25": 25,
     }
@@ -259,6 +260,8 @@ def test_donor_pools():
         assert "DE" not in pool
         assert set(pool) <= set(EU27)
     assert set(DONOR_POOLS["clean_eurozone_7"]) < set(DONOR_POOLS["clean_10"])
+    dropped = set(DONOR_POOLS["clean_10"]) - set(DONOR_POOLS["clean_strict_6"])
+    assert dropped == {"AT", "BG", "GR", "RO"}
 
 
 def test_incomplete_input_is_rejected():
